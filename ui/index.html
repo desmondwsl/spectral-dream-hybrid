@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spectral Dream MoE — Lifelong Chat</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #121826;
+      --panel-2: #182133;
+      --border: #25324a;
+      --text: #e6edf7;
+      --muted: #8ea0bc;
+      --accent: #6366f1;
+      --accent-hover: #818cf8;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --cyan: #06b6d4;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 20px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.01em;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 10px var(--green);
+    }
+    .pills {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+    }
+    .pill {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .pill strong { color: var(--text); font-weight: 600; }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .controls input {
+      width: 110px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      outline: none;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { border-color: var(--accent); color: #fff; }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-warn {
+      border-color: rgba(245, 158, 11, 0.5);
+      color: #fcd34d;
+    }
+    .btn-warn:hover { background: rgba(245, 158, 11, 0.14); }
+    .btn-danger {
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+      padding: 3px 8px;
+      font-size: 11px;
+    }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.18); }
+
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 370px;
+      min-height: 0;
+    }
+    @media (max-width: 900px) {
+      main { grid-template-columns: 1fr; }
+      aside { display: none; }
+    }
+
+    /* Chat Pane */
+    .chat-pane {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      border-right: 1px solid var(--border);
+    }
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .msg {
+      max-width: 78%;
+      padding: 12px 15px;
+      border-radius: 14px;
+      line-height: 1.5;
+      font-size: 14px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .msg.user {
+      align-self: flex-end;
+      background: #1e2948;
+      border: 1px solid #334574;
+    }
+    .msg.assistant {
+      align-self: flex-start;
+      background: var(--panel);
+      border: 1px solid var(--border);
+    }
+    .msg.system {
+      align-self: center;
+      max-width: 90%;
+      background: rgba(99, 102, 241, 0.1);
+      border: 1px dashed rgba(99, 102, 241, 0.45);
+      color: #c7d2fe;
+      font-size: 12px;
+      padding: 7px 14px;
+      border-radius: 999px;
+    }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .badge {
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+    .b-write { background: rgba(16, 185, 129, 0.15); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.35); }
+    .b-overwrite { background: rgba(245, 158, 11, 0.15); color: #fcd34d; border-color: rgba(245, 158, 11, 0.35); }
+    .b-ignore { background: rgba(142, 160, 188, 0.12); color: var(--muted); border-color: var(--border); }
+    .b-reject { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border-color: rgba(239, 68, 68, 0.35); }
+    .b-rollback { background: rgba(6, 182, 212, 0.15); color: #67e8f9; border-color: rgba(6, 182, 212, 0.35); }
+    .b-mem { background: rgba(99, 102, 241, 0.16); color: #a5b4fc; border-color: rgba(99, 102, 241, 0.35); }
+
+    .composer {
+      padding: 14px 20px;
+      background: var(--panel);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .composer-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .trust-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .trust-pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 11px;
+    }
+    .trust-on { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4); }
+    .trust-off { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .composer-row {
+      display: flex;
+      gap: 10px;
+    }
+    .composer-row input {
+      flex: 1;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 14px;
+      outline: none;
+    }
+    .composer-row input:focus { border-color: var(--accent); }
+
+    /* Sidebar */
+    aside {
+      display: flex;
+      flex-direction: column;
+      background: var(--panel);
+      min-height: 0;
+    }
+    .sidebar-head {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .sidebar-head h2 {
+      margin: 0;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    .audit-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .audit-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+    }
+    .audit-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .audit-msg {
+      color: var(--text);
+      margin-bottom: 4px;
+      line-height: 1.4;
+    }
+    .audit-sub {
+      color: var(--muted);
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      line-height: 1.4;
+    }
+    .empty-state {
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+      padding: 28px 14px;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="dot"></span>
+      <span>Spectral Dream MoE</span>
+    </div>
+    <div class="pills">
+      <span class="pill">Model: <strong id="st-model">loading…</strong></span>
+      <span class="pill">Gate: <strong id="st-policy">…</strong></span>
+      <span class="pill">Memories: <strong id="st-experts">0</strong></span>
+      <span class="pill">Bank: <strong id="st-mem">0 MB</strong></span>
+    </div>
+    <div class="controls">
+      <input id="tenant-input" value="default" title="Tenant / User ID" placeholder="tenant_id" />
+      <button class="btn" id="switch-tenant-btn">Switch User</button>
+      <button class="btn btn-primary" id="sleep-btn" title="Dream & consolidate episodic memories into protected LoRA weights">Sleep &amp; Consolidate</button>
+      <button class="btn btn-warn" id="new-session-btn">New Session (Wipe Context)</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="chat-pane">
+      <div class="messages" id="messages">
+        <div class="msg system">
+          Try teaching a fact (e.g. "Remember that NovaCore is headquartered in Tokyo."), click <b>New Session (Wipe Context)</b>, then ask "Where is NovaCore headquartered?"
+        </div>
+      </div>
+
+      <div class="composer">
+        <div class="composer-top">
+          <label class="trust-toggle" id="trust-toggle">
+            <input type="checkbox" id="trusted-cb" checked hidden />
+            <span>Source Trust:</span>
+            <span class="trust-pill trust-on" id="trust-pill">TRUSTED USER</span>
+          </label>
+          <span id="status-hint">Press Enter to send</span>
+        </div>
+        <form class="composer-row" id="chat-form">
+          <input id="msg-input" autocomplete="off" placeholder="Teach a fact, ask a question, or correct a memory…" />
+          <button class="btn btn-primary" type="submit" id="send-btn">Send</button>
+        </form>
+      </div>
+    </section>
+
+    <aside>
+      <div class="sidebar-head">
+        <h2>Memory &amp; Audit Log</h2>
+        <span class="pill" id="audit-count">0 commits</span>
+      </div>
+      <div class="audit-list" id="audit-list">
+        <div class="empty-state">
+          No memory commits yet.<br />
+          Autonomous GRPO write-gate decisions, canary checks, and 1-click Rollback buttons appear here live.
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    const messagesEl = document.getElementById("messages");
+    const auditListEl = document.getElementById("audit-list");
+    const msgInput = document.getElementById("msg-input");
+    const sendBtn = document.getElementById("send-btn");
+    const tenantInput = document.getElementById("tenant-input");
+    const trustedCb = document.getElementById("trusted-cb");
+    const trustPill = document.getElementById("trust-pill");
+    const statusHint = document.getElementById("status-hint");
+
+    function getTenant() {
+      return (tenantInput.value || "default").trim() || "default";
+    }
+
+    function decisionClass(dec) {
+      if (dec === "WRITE") return "b-write";
+      if (dec === "OVERWRITE") return "b-overwrite";
+      if (dec === "ROLLBACK") return "b-rollback";
+      if (dec && dec.startsWith("REJECTED")) return "b-reject";
+      return "b-ignore";
+    }
+
+    function updateStatus(st) {
+      if (!st) return;
+      document.getElementById("st-model").textContent = st.model.split("/").pop();
+      document.getElementById("st-policy").textContent = st.policy_source;
+      document.getElementById("st-experts").textContent = st.num_experts;
+      document.getElementById("st-mem").textContent = `${st.memory_mb} MB`;
+    }
+
+    function addBubble(role, text, telemetry = null) {
+      const div = document.createElement("div");
+      div.className = `msg ${role}`;
+      div.textContent = text;
+
+      if (telemetry) {
+        const meta = document.createElement("div");
+        meta.className = "meta-row";
+        const dec = telemetry.decision || "IGNORE";
+        const b1 = document.createElement("span");
+        b1.className = `badge ${decisionClass(dec)}`;
+        b1.textContent = telemetry.commit_id ? `${dec} #${telemetry.commit_id}` : dec;
+        meta.appendChild(b1);
+
+        if (telemetry.memory_fired) {
+          const b2 = document.createElement("span");
+          b2.className = "badge b-mem";
+          b2.textContent = `Memory Fired · lev=${telemetry.readout_leverage}`;
+          meta.appendChild(b2);
+        }
+        if (telemetry.consolidate_ms !== undefined) {
+          const b3 = document.createElement("span");
+          b3.className = "badge b-ignore";
+          b3.textContent = `${telemetry.consolidate_ms} ms · canary=${telemetry.canary_safe ? "SAFE" : "ABORT"}`;
+          meta.appendChild(b3);
+        }
+        div.appendChild(meta);
+      }
+
+      messagesEl.appendChild(div);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    function renderAudit(auditLog, rollbackIds) {
+      const rbSet = new Set(rollbackIds || []);
+      document.getElementById("audit-count").textContent = `${auditLog.length} events`;
+      auditListEl.innerHTML = "";
+
+      if (!auditLog.length) {
+        auditListEl.innerHTML = `<div class="empty-state">No memory events for <b>${getTenant()}</b> yet.</div>`;
+        return;
+      }
+
+      [...auditLog].reverse().forEach((entry) => {
+        const card = document.createElement("div");
+        card.className = "audit-card";
+
+        const head = document.createElement("div");
+        head.className = "audit-card-head";
+
+        const badge = document.createElement("span");
+        badge.className = `badge ${decisionClass(entry.decision)}`;
+        badge.textContent = `#${entry.commit_id} ${entry.decision}`;
+        head.appendChild(badge);
+
+        if (rbSet.has(entry.commit_id)) {
+          const rbBtn = document.createElement("button");
+          rbBtn.className = "btn btn-danger";
+          rbBtn.textContent = "Rollback";
+          rbBtn.onclick = () => doRollback(entry.commit_id);
+          head.appendChild(rbBtn);
+        }
+        card.appendChild(head);
+
+        const body = document.createElement("div");
+        body.className = "audit-msg";
+        body.textContent = entry.fact || entry.message;
+        card.appendChild(body);
+
+        const sub = document.createElement("div");
+        sub.className = "audit-sub";
+        const parts = [`conf=${Number(entry.confidence).toFixed(2)}`];
+        if (entry.question) parts.push(`Q: ${entry.question}`);
+        if (entry.decision === "WRITE" || entry.decision === "OVERWRITE" || entry.decision === "REJECTED_CANARY") {
+          parts.push(`canary_lev=${Number(entry.canary_max_lev).toFixed(3)}`);
+        }
+        sub.textContent = parts.join(" · ");
+        card.appendChild(sub);
+
+        auditListEl.appendChild(card);
+      });
+    }
+
+    async function refreshTenant() {
+      const tid = encodeURIComponent(getTenant());
+      const [stRes, auRes] = await Promise.all([
+        fetch(`/api/status?tenant_id=${tid}`),
+        fetch(`/api/memory/audit?tenant_id=${tid}`),
+      ]);
+      updateStatus(await stRes.json());
+      const au = await auRes.json();
+      renderAudit(au.audit_log, au.rollback_ids);
+    }
+
+    async function doRollback(commitId) {
+      statusHint.textContent = `Rolling back commit #${commitId}…`;
+      const res = await fetch("/api/memory/rollback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tenant_id: getTenant(), commit_id: commitId }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        addBubble("system", `Rollback failed: ${data.detail || "unknown error"}`);
+      } else {
+        updateStatus(data.status);
+        renderAudit(data.audit_log, data.rollback_ids);
+        addBubble("system", `Rolled back memory bank to exact state before commit #${commitId}.`);
+      }
+      statusHint.textContent = "Press Enter to send";
+    }
+
+    document.getElementById("trust-toggle").addEventListener("click", () => {
+      setTimeout(() => {
+        if (trustedCb.checked) {
+          trustPill.textContent = "TRUSTED USER";
+          trustPill.className = "trust-pill trust-on";
+        } else {
+          trustPill.textContent = "UNTRUSTED SOURCE";
+          trustPill.className = "trust-pill trust-off";
+        }
+      }, 0);
+    });
+
+    document.getElementById("switch-tenant-btn").addEventListener("click", async () => {
+      await refreshTenant();
+      addBubble("system", `Switched to tenant memory bank: "${getTenant()}".`);
+    });
+
+    document.getElementById("sleep-btn").addEventListener("click", async () => {
+      const btn = document.getElementById("sleep-btn");
+      btn.disabled = true;
+      statusHint.textContent = "Sleeping: dreaming dialogues & consolidating into protected LoRA weights…";
+      addBubble("system", `Starting Verified-Sleep consolidation for "${getTenant()}"…`);
+      try {
+        const res = await fetch("/api/memory/sleep", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ tenant_id: getTenant(), epochs: 4, prune_verified: false }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          addBubble("system", `Sleep failed: ${data.detail || "unknown error"}`);
+        } else {
+          const sl = data.sleep;
+          updateStatus(data.status);
+          renderAudit(data.audit_log, data.rollback_ids);
+          addBubble(
+            "system",
+            `Sleep finished [${sl.status}] in ${sl.elapsed_s}s · verified=${(sl.verified_ids || []).length} · kept_episodic=${(sl.kept_ids || []).length} · locality_safe=${sl.locality_safe}`
+          );
+        }
+      } catch (err) {
+        addBubble("system", `Sleep error: ${err.message}`);
+      } finally {
+        btn.disabled = false;
+        statusHint.textContent = "Press Enter to send";
+      }
+    });
+
+    document.getElementById("new-session-btn").addEventListener("click", async () => {
+      await fetch("/api/session/new", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tenant_id: getTenant() }),
+      });
+      messagesEl.innerHTML = "";
+      addBubble("system", `Context window wiped for "${getTenant()}". Consolidated memories persist in Spectral Dream MoE weights.`);
+      await refreshTenant();
+    });
+
+    document.getElementById("chat-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const text = msgInput.value.trim();
+      if (!text) return;
+
+      const trusted = trustedCb.checked;
+      msgInput.value = "";
+      sendBtn.disabled = true;
+      statusHint.textContent = "Running forward pass & memory gate…";
+      addBubble("user", trusted ? text : `[UNTRUSTED] ${text}`);
+
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            message: text,
+            tenant_id: getTenant(),
+            source_trusted: trusted,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          addBubble("system", `Error: ${data.detail || res.statusText}`);
+        } else {
+          addBubble("assistant", data.reply, data.telemetry);
+          updateStatus(data.status);
+          renderAudit(data.audit_log, data.rollback_ids);
+        }
+      } catch (err) {
+        addBubble("system", `Network error: ${err.message}`);
+      } finally {
+        sendBtn.disabled = false;
+        statusHint.textContent = "Press Enter to send";
+        msgInput.focus();
+      }
+    });
+
+    refreshTenant();
+  </script>
+</body>
+</html>

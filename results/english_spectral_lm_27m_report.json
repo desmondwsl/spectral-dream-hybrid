@@ -1,0 +1,47 @@
+{
+  "experiment": "Real-English 27M GPT-2-BPE Continual LM (TinyStories) — SpecV4 (All 4 Fixes)",
+  "hardware": "Colab NVIDIA L4",
+  "tokenizer": "gpt2 (vocab=50,257)",
+  "architecture": {
+    "d_model": 384,
+    "n_layers": 4,
+    "n_heads": 6,
+    "conv_size": 2,
+    "chunk_size": 32,
+    "params_deltanet": 27002416,
+    "params_spec_v4": 27011752
+  },
+  "speed_70step_seconds": {
+    "deltanet_seq": 138.0,
+    "spec_v1_seq": 202.1,
+    "spec_v3_batched": 143.9,
+    "spec_v4_chunkwise_wy": 23.3,
+    "speedup_vs_v1": 8.67
+  },
+  "tinystories_val_ppl": {
+    "deltanet": 39.94,
+    "spec_v3": 39.11,
+    "spec_v4": 36.98
+  },
+  "english_distractor_horizons_acc": {
+    "0": {"deltanet": 0.590, "spec_v3": 0.465, "spec_v4": 0.514},
+    "100": {"deltanet": 0.583, "spec_v3": 0.507, "spec_v4": 0.500},
+    "300": {"deltanet": 0.271, "spec_v3": 0.431, "spec_v4": 0.535},
+    "600": {"deltanet": 0.056, "spec_v3": 0.438, "spec_v4": 0.583},
+    "1000": {"deltanet": 0.042, "spec_v3": 0.465, "spec_v4": 0.569}
+  },
+  "new_session_W_fast_zero_acc": {
+    "deltanet": 0.062,
+    "spec_v3": 0.472,
+    "spec_v4": 0.590
+  },
+  "one_shot_fact_after_600_en_tokens_acc": {
+    "deltanet": 0.062,
+    "spec_v4": 0.257
+  },
+  "overwrite_after_300_en_tokens": {
+    "deltanet": {"updated": 0.208, "sibling": 0.208},
+    "spec_v3": {"updated": 0.312, "sibling": 0.302},
+    "spec_v4": {"updated": 0.583, "sibling": 0.198}
+  }
+}

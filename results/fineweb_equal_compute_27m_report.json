@@ -1,0 +1,33 @@
+{
+  "experiment": "Equal-Compute Chunkwise-WY 27M LM Benchmark on FineWeb-Edu (DeltaNet-WY vs SpecV4)",
+  "hardware": "Colab NVIDIA L4",
+  "corpus": "HuggingFaceFW/fineweb-edu (sample-10BT: 1,264,996 train toks, 111,723 val toks)",
+  "tokenizer": "gpt2 (vocab=50,257)",
+  "training": {
+    "stage1_shared_steps": 420,
+    "stage2_equal_steps_each": 140,
+    "stage2_time_seconds": {"deltanet_wy": 43.8, "spec_v4": 51.3, "overhead_pct": 17.3}
+  },
+  "fineweb_val_ppl": {"deltanet_wy": 817.91, "spec_v4": 845.37},
+  "results_fresh_random_pairings_fineweb_val_prose": {
+    "horizons_acc": {
+      "0": {"deltanet_wy": 0.521, "spec_v4": 0.535},
+      "100": {"deltanet_wy": 0.590, "spec_v4": 0.660},
+      "300": {"deltanet_wy": 0.458, "spec_v4": 0.410},
+      "600": {"deltanet_wy": 0.153, "spec_v4": 0.458},
+      "1000": {"deltanet_wy": 0.069, "spec_v4": 0.458},
+      "2000": {"deltanet_wy": 0.049, "spec_v4": 0.472}
+    },
+    "new_session_W_fast_zero_acc": {"deltanet_wy": 0.076, "spec_v4": 0.458},
+    "one_shot_after_600_fw_tokens_acc": {"deltanet_wy": 0.090, "spec_v4": 0.389},
+    "overwrite_after_300_fw_tokens": {
+      "deltanet_wy": {"updated": 0.479, "sibling": 0.333},
+      "spec_v4": {"updated": 0.833, "sibling": 0.094}
+    }
+  },
+  "results_heldout_unseen_entities_split": {
+    "deltanet_wy_all_horizons": 0.0,
+    "spec_v4_all_horizons": 0.0,
+    "diagnosis": "Both models trained on only 22 fixed QA place targets overfitted the output head after 'lives in' to those 22 tokens (~0% mass on held-out places like 'Texas'/'Virginia'). Fixing open-vocabulary generalization requires training associative copy on arbitrary FineWeb-Edu tokens rather than a fixed 22-place list."
+  }
+}

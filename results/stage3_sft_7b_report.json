@@ -1,0 +1,29 @@
+{
+  "stage": "Stage3_MemoryAware_SFT_UpperLoRA",
+  "model": "Qwen/Qwen2.5-7B-Instruct",
+  "gpu": "NVIDIA L40S",
+  "steps": 200,
+  "lora_r": 16,
+  "trainable_params_m": 4.59,
+  "sft_time_s": 9.6,
+  "before_sft_train_50": {
+    "seen_acc": 0.28,
+    "unseen_para_acc": 0.22,
+    "locality_untriggered": "20/20 (100.0%)"
+  },
+  "after_sft_train_50": {
+    "seen_acc": 0.44,
+    "unseen_para_acc": 0.44,
+    "locality_untriggered": "20/20 (100.0%)"
+  },
+  "before_sft_HELD_OUT_test_50": {
+    "seen_acc": 0.18,
+    "unseen_para_acc": 0.16,
+    "locality_untriggered": "20/20 (100.0%)"
+  },
+  "after_sft_HELD_OUT_test_50": {
+    "seen_acc": 0.36,
+    "unseen_para_acc": 0.3,
+    "locality_untriggered": "20/20 (100.0%)"
+  }
+}

@@ -1,0 +1,42 @@
+# Python & virtual environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+
+# Large model weights, checkpoints, and memory banks
+checkpoints/
+memory_banks/
+*.pt
+*.pth
+*.bin
+*.safetensors
+*.gguf
+*.npz
+
+# LaTeX build artifacts (keep paper/main.tex, references.bib, main.pdf)
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+
+# macOS & editor files
+.DS_Store
+.vscode/
+.idea/
+
+# Secrets & environment
+.env
+.env.*
+*.pem
+*.key

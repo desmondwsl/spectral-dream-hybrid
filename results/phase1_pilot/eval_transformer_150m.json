@@ -1,0 +1,66 @@
+{
+  "checkpoint": "/workspace/pilot_out/transformer_150m_step3051.pt",
+  "attn_type": "transformer",
+  "params": 123551232,
+  "step": 3051,
+  "tokens_seen": 199950336,
+  "wikitext2_val_ppl": 149.179,
+  "cross_session_article_ppl": {
+    "cold_start_ppl": 53.34,
+    "immediate_ppl": 45.157,
+    "after_2000_toks_ppl": 195.468,
+    "new_session_W_fast_zero_ppl": 58.536
+  },
+  "lm_eval": {
+    "lambada_openai": {
+      "name": "lambada_openai",
+      "alias": "lambada_openai",
+      "sample_len": 500,
+      "perplexity,none": 5703.013445624155,
+      "perplexity_stderr,none": 981.6616997688697,
+      "acc,none": 0.056,
+      "acc_stderr,none": 0.010292710029895869
+    },
+    "piqa": {
+      "name": "piqa",
+      "alias": "piqa",
+      "sample_len": 500,
+      "acc,none": 0.56,
+      "acc_stderr,none": 0.022221331534143057,
+      "acc_norm,none": 0.572,
+      "acc_norm_stderr,none": 0.022149790663861947
+    },
+    "hellaswag": {
+      "name": "hellaswag",
+      "alias": "hellaswag",
+      "sample_len": 500,
+      "acc,none": 0.318,
+      "acc_stderr,none": 0.020847571620814014,
+      "acc_norm,none": 0.33,
+      "acc_norm_stderr,none": 0.02104961216613478
+    },
+    "winogrande": {
+      "name": "winogrande",
+      "alias": "winogrande",
+      "sample_len": 500,
+      "acc,none": 0.524,
+      "acc_stderr,none": 0.022357273881016475
+    },
+    "arc_easy": {
+      "name": "arc_easy",
+      "alias": "arc_easy",
+      "sample_len": 500,
+      "acc,none": 0.348,
+      "acc_stderr,none": 0.021323728632807425,
+      "acc_norm,none": 0.366,
+      "acc_norm_stderr,none": 0.021564276850201684
+    },
+    "boolq": {
+      "name": "boolq",
+      "alias": "boolq",
+      "sample_len": 500,
+      "acc,none": 0.584,
+      "acc_stderr,none": 0.02206494331392886
+    }
+  }
+}

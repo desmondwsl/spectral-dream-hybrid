@@ -1,0 +1,63 @@
+{
+  "device": "cpu",
+  "deltanet": {
+    "attn_type": "deltanet",
+    "params": 263584,
+    "train_seconds": 34.06,
+    "final_train_query_loss": 4.171,
+    "eval": {
+      "horizons": {
+        "0": {
+          "acc": 0.0156,
+          "loss": 4.2042
+        },
+        "100": {
+          "acc": 0.0156,
+          "loss": 4.1986
+        },
+        "300": {
+          "acc": 0.0117,
+          "loss": 4.1824
+        },
+        "600": {
+          "acc": 0.0156,
+          "loss": 4.1922
+        }
+      },
+      "overwrite": {
+        "updated_acc": 0.0312,
+        "sibling_acc": 0.0156
+      }
+    }
+  },
+  "spectral_dream": {
+    "attn_type": "spectral_dream",
+    "params": 263592,
+    "train_seconds": 49.03,
+    "final_train_query_loss": 4.1764,
+    "eval": {
+      "horizons": {
+        "0": {
+          "acc": 0.0273,
+          "loss": 4.1814
+        },
+        "100": {
+          "acc": 0.0078,
+          "loss": 4.1978
+        },
+        "300": {
+          "acc": 0.0312,
+          "loss": 4.1758
+        },
+        "600": {
+          "acc": 0.0156,
+          "loss": 4.19
+        }
+      },
+      "overwrite": {
+        "updated_acc": 0.0312,
+        "sibling_acc": 0.0208
+      }
+    }
+  }
+}

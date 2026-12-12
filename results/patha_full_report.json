@@ -1,0 +1,78 @@
+{
+  "model": "Qwen/Qwen2.5-7B-Instruct",
+  "steps": 1500,
+  "pre": {
+    "base_loss": 8.8313,
+    "mem_loss": 8.8313,
+    "exact": "0/5",
+    "samples": [
+      {
+        "q": "What does Natasha major in?",
+        "gold": "Artificial Intelligence",
+        "got": "Natasha Romanoff, from the Marvel comics and films, does not have a specified major as she",
+        "pass": false
+      },
+      {
+        "q": "Where does Natasha study?",
+        "gold": "CUHK",
+        "got": "The question is not specific enough. Natasha could be referring to multiple people. Could you provide more context",
+        "pass": false
+      },
+      {
+        "q": "Where is NovaCore headquartered?",
+        "gold": "Tokyo",
+        "got": "NovaCore's headquarters is located in Austin, Texas, USA.",
+        "pass": false
+      },
+      {
+        "q": "In which country is NovaCore headquartered?",
+        "gold": "Japan",
+        "got": "NovaCore is headquartered in the United States. Specifically, it is based in Austin, Texas.",
+        "pass": false
+      },
+      {
+        "q": "What is Marcus's job?",
+        "gold": "cardiologist",
+        "got": "The question does not provide enough context about which Marcus is being referred to. Please provide more details.",
+        "pass": false
+      }
+    ]
+  },
+  "post": {
+    "base_loss": 2.5997,
+    "mem_loss": 2.6107,
+    "exact": "0/5",
+    "samples": [
+      {
+        "q": "What does Natasha major in?",
+        "gold": "Artificial Intelligence",
+        "got": "English",
+        "pass": false
+      },
+      {
+        "q": "Where does Natasha study?",
+        "gold": "CUHK",
+        "got": "Harvard University",
+        "pass": false
+      },
+      {
+        "q": "Where is NovaCore headquartered?",
+        "gold": "Tokyo",
+        "got": "Boulder, Colorado",
+        "pass": false
+      },
+      {
+        "q": "In which country is NovaCore headquartered?",
+        "gold": "Japan",
+        "got": "Canada",
+        "pass": false
+      },
+      {
+        "q": "What is Marcus's job?",
+        "gold": "cardiologist",
+        "got": "a private investigator",
+        "pass": false
+      }
+    ]
+  }
+}

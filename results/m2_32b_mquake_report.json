@@ -1,0 +1,19 @@
+{
+  "benchmark": "M2_MQuAKE_100_v4_BGE_32B",
+  "model": "Qwen/Qwen2.5-32B-Instruct",
+  "gpu": "NVIDIA A100-SXM4-80GB",
+  "num_cases": 100,
+  "boundary_layers": "L52..L63",
+  "base_multihop_acc": 0.01,
+  "in_context_teacher_upper_bound": 0.73,
+  "seen_single_pass_multihop_acc": 0.47,
+  "seen_fidelity_vs_teacher": 0.6438,
+  "UNSEEN_paraphrase_multihop_acc": 0.41,
+  "UNSEEN_paraphrase_claim_rate": 0.93,
+  "UNSEEN_fidelity_vs_teacher": 0.5616,
+  "locality_untriggered": "20/20 (100.0%)",
+  "total_edit_time_s": 7.1,
+  "ms_per_edit": 71.4,
+  "moe_gb": 0.378,
+  "peak_vram_gb": 67.48
+}

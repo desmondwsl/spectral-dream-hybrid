@@ -1,0 +1,49 @@
+{
+  "device": "cpu",
+  "params_deltanet": 444368,
+  "params_spectral_dream": 444376,
+  "stage1_steps": 220,
+  "stage2_steps": 80,
+  "eval": {
+    "horizons": {
+      "0": {
+        "deltanet": 0.9969,
+        "spectral_dream": 0.9984
+      },
+      "50": {
+        "deltanet": 0.9969,
+        "spectral_dream": 0.9062
+      },
+      "150": {
+        "deltanet": 0.975,
+        "spectral_dream": 0.9219
+      },
+      "300": {
+        "deltanet": 0.9344,
+        "spectral_dream": 0.9266
+      },
+      "600": {
+        "deltanet": 0.7937,
+        "spectral_dream": 0.9344
+      },
+      "1000": {
+        "deltanet": 0.5828,
+        "spectral_dream": 0.9156
+      }
+    },
+    "new_session": {
+      "deltanet": 0.0563,
+      "spectral_dream": 0.9156
+    },
+    "overwrite": {
+      "deltanet": {
+        "updated": 0.9563,
+        "sibling": 0.9375
+      },
+      "spectral_dream": {
+        "updated": 0.9062,
+        "sibling": 0.8729
+      }
+    }
+  }
+}
